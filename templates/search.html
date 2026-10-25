@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Search | Movie Tracker{% endblock %}
+{% block content %}
+<h1>Search</h1>
+<form action="/search" method="get" class="search-form">
+  <label for="q" class="visually-hidden">Movie title</label>
+  <input id="q" type="text" name="q" value="{{ query }}" placeholder="Search for a movie..." required>
+  <button type="submit">Search</button>
+</form>
+
+{% if error %}
+  <p class="message error">{{ error }}</p>
+{% elif query and not results %}
+  <p class="message">No results for "{{ query }}". Try another title.</p>
+{% elif not query %}
+  <p class="message">Type a title above to search TMDb.</p>
+{% endif %}
+
+<div class="poster-grid">
+  {% for movie in results %}
+    <a class="poster-card" href="/movie/{{ movie.tmdb_id }}">
+      {% if movie.poster_url %}
+        <img src="{{ movie.poster_url }}" alt="Poster for {{ movie.title }}">
+      {% else %}
+        <div class="poster-placeholder">No poster</div>
+      {% endif %}
+      <span class="poster-title">{{ movie.title }}</span>
+      <span class="poster-year">{{ movie.year }}</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

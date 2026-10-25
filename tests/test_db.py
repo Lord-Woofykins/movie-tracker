@@ -1,0 +1,25 @@
+"""Tests for db.py. Every test gets its own empty database (temp_db).
+
+More tests arrive with each phase: the booklets tell you which ones to
+add (save twice does not duplicate, rating validation, and so on).
+"""
+
+import sqlite3
+
+import pytest
+
+import db
+
+
+def test_init_db_creates_tables(temp_db):
+    with db.get_connection() as conn:
+        names = {row["name"] for row in
+                 conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    assert {"movies", "ratings"} <= names
+
+
+def test_schema_rejects_bad_stars(temp_db):
+    with db.get_connection() as conn:
+        conn.execute("INSERT INTO movies (tmdb_id, title) VALUES (?, ?)", (348, "Alien"))
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute("INSERT INTO ratings (tmdb_id, stars) VALUES (?, ?)", (348, 9))

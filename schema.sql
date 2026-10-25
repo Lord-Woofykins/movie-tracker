@@ -1,0 +1,31 @@
+-- schema.sql: the tables behind Movie Tracker.
+-- db.init_db() runs this file at start-up. IF NOT EXISTS means it is
+-- safe to run every time without wiping data.
+--
+-- P5: check these two tables against the data dictionary, then add
+-- genres, movie_genres and recommendations in later phases.
+
+-- One row per saved movie. tmdb_id comes from TMDb, so it is already
+-- unique and makes a natural primary key.
+CREATE TABLE IF NOT EXISTS movies (
+    tmdb_id    INTEGER PRIMARY KEY,
+    title      TEXT NOT NULL,
+    year       TEXT,
+    overview   TEXT,
+    poster_url TEXT,
+    status     TEXT NOT NULL DEFAULT 'watchlist',
+    saved_at   TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+-- One rating per movie. The CHECK keeps bad data out even if the
+-- Python validation is bypassed. ON DELETE CASCADE removes the rating
+-- when the movie is deleted.
+CREATE TABLE IF NOT EXISTS ratings (
+    tmdb_id  INTEGER PRIMARY KEY REFERENCES movies(tmdb_id) ON DELETE CASCADE,
+    stars    INTEGER NOT NULL CHECK(stars BETWEEN 1 AND 5),
+    review   TEXT,
+    rated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
+-- P11: genres and movie_genres go here.
+-- P13: recommendations goes here.

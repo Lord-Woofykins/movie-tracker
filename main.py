@@ -1,0 +1,54 @@
+"""
+main.py: the FastAPI app. Routes only.
+
+Each route does three things: read the request, call one or two helper
+functions (db.py, tmdb.py, recommend.py), and return a page. Anything
+more complicated belongs in a helper, not here.
+
+Run with:  uvicorn main:app --reload
+"""
+
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+import db
+
+# Load .env before anything reads TMDB_API_KEY or OPENAI_API_KEY.
+load_dotenv()
+
+BASE_DIR = Path(__file__).parent
+templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
+
+@asynccontextmanager
+async def lifespan(app):
+    """Create the database tables once, when the server starts."""
+    db.init_db()
+    yield
+
+
+app = FastAPI(title="Movie Tracker", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+
+
+def render(request, name, status_code=200, **context):
+    """Shortcut so every route does not repeat the TemplateResponse call."""
+    return templates.TemplateResponse(request, name, context, status_code=status_code)
+
+
+@app.get("/")
+def index(request: Request):
+    """Home page: welcome text and the search form."""
+    return render(request, "index.html")
+
+
+@app.get("/search")
+def search(request: Request, q: str = ""):
+    """Search page. Shows 'no results' until P3 connects it to TMDb."""
+    results = []  # P3: call tmdb.search_movies here
+    return render(request, "search.html", query=q, results=results, error=None)

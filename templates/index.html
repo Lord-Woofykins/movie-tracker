@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Home | Movie Tracker{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Welcome to Movie Tracker</h1>
+  <p>Search for a movie, save it to your list, rate it, and get recommendations.</p>
+  <form action="/search" method="get" class="search-form">
+    <label for="q" class="visually-hidden">Movie title</label>
+    <input id="q" type="text" name="q" placeholder="Search for a movie..." required>
+    <button type="submit">Search</button>
+  </form>
+</section>
+{% endblock %}
