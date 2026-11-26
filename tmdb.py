@@ -9,6 +9,10 @@ be shown to the user.
 
 import os
 
+import truststore
+
+truststore.inject_into_ssl()
+
 import requests
 
 BASE = "https://api.themoviedb.org/3"
