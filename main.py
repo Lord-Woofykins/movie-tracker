@@ -101,6 +101,8 @@ def save(tmdb_id: int):
 def rate(request: Request, tmdb_id: int, stars: str = Form(""), review: str = Form("")):
     """Rate a movie 1 to 5. Bad input re-shows the detail page with a message."""
     movie = load_movie(tmdb_id)
+    if not db.get_saved_movie(tmdb_id):
+        db.save_movie(movie)
     try:
         db.set_rating(tmdb_id, stars, review)
     except ValueError as exc:

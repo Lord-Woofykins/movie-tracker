@@ -69,3 +69,11 @@ def test_delete_empties_list(client):
     client.post("/movies/348/save")
     client.post("/movies/348/delete")
     assert db.get_saved_movies() == []
+
+
+def test_rate_unsaved_movie_saves_and_rates(client):
+    response = client.post("/movies/348/rate", data={"stars": "5", "review": "Classic"},
+                           follow_redirects=False)
+    assert response.status_code == 303
+    saved = db.get_saved_movie(348)
+    assert saved is not None and saved["stars"] == 5
