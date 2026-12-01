@@ -10,6 +10,9 @@ import pytest
 
 import db
 
+ALIEN = {"tmdb_id": 348, "title": "Alien", "year": "1979",
+         "overview": "Something is on board.", "poster_url": None}
+
 
 def test_init_db_creates_tables(temp_db):
     with db.get_connection() as conn:
@@ -23,3 +26,9 @@ def test_schema_rejects_bad_stars(temp_db):
         conn.execute("INSERT INTO movies (tmdb_id, title) VALUES (?, ?)", (348, "Alien"))
         with pytest.raises(sqlite3.IntegrityError):
             conn.execute("INSERT INTO ratings (tmdb_id, stars) VALUES (?, ?)", (348, 9))
+
+
+def test_save_twice_does_not_duplicate(temp_db):
+    db.save_movie(ALIEN)
+    db.save_movie(ALIEN)
+    assert len(db.get_saved_movies()) == 1

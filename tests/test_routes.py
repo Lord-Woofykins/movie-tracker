@@ -1,6 +1,6 @@
 """Tests for main.py routes, using TestClient with fake TMDb and OpenAI."""
 
-import pytest
+import db
 
 
 def test_home_ok(client):
@@ -41,3 +41,10 @@ def test_unknown_url_404_page(client):
     response = client.get("/no-such-page")
     assert response.status_code == 404
     assert "Page not found" in response.text
+
+
+def test_save_redirects_and_stores(client):
+    response = client.post("/movies/348/save", follow_redirects=False)
+    assert response.status_code == 303
+    assert response.headers["location"] == "/my-movies"
+    assert db.get_saved_movie(348)["title"] == "Alien"
