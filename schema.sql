@@ -27,5 +27,17 @@ CREATE TABLE IF NOT EXISTS ratings (
     rated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
--- P11: genres and movie_genres go here.
+-- TMDb's genre list (id and name as TMDb gives them).
+CREATE TABLE IF NOT EXISTS genres (
+    id   INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+-- A movie can have many genres and a genre many movies, so this
+-- linking table holds one row per (movie, genre) pair.
+CREATE TABLE IF NOT EXISTS movie_genres (
+    tmdb_id  INTEGER REFERENCES movies(tmdb_id) ON DELETE CASCADE,
+    genre_id INTEGER REFERENCES genres(id),
+    PRIMARY KEY (tmdb_id, genre_id)
+);
 -- P13: recommendations goes here.
