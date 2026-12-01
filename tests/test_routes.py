@@ -71,14 +71,6 @@ def test_delete_empties_list(client):
     assert db.get_saved_movies() == []
 
 
-def test_rate_unsaved_movie_saves_and_rates(client):
-    response = client.post("/movies/348/rate", data={"stars": "5", "review": "Classic"},
-                           follow_redirects=False)
-    assert response.status_code == 303
-    saved = db.get_saved_movie(348)
-    assert saved is not None and saved["stars"] == 5
-
-
 def test_status_delete_and_my_movies(client):
     client.post("/movies/348/save")
     client.post("/movies/348/status", data={"status": "watched"})
@@ -100,3 +92,34 @@ def test_recommend_flow(client):
     page = client.get("/recommend")
     assert "Moon" in page.text and "Quiet, clever" in page.text
     assert len(db.get_cached_recommendations()) == 5
+
+
+def test_rate_boundaries(client):
+    client.post("/movies/348/save")
+    for good in ("1", "5"):
+        response = client.post("/movies/348/rate", data={"stars": good, "review": ""},
+                               follow_redirects=False)
+        assert response.status_code == 303
+        assert db.get_saved_movie(348)["stars"] == int(good)
+    for bad in ("0", "6"):
+        response = client.post("/movies/348/rate", data={"stars": bad, "review": ""})
+        assert response.status_code == 400
+        assert "1 to 5" in response.text
+    assert db.get_saved_movie(348)["stars"] == 5
+
+
+def test_rate_rejects_abc_and_nothing(client):
+    client.post("/movies/348/save")
+    for bad in ("abc", ""):
+        response = client.post("/movies/348/rate", data={"stars": bad, "review": ""})
+        assert response.status_code == 400
+        assert "whole number" in response.text
+    assert db.get_saved_movie(348)["stars"] is None
+
+
+def test_rate_unsaved_movie_saves_and_rates(client):
+    response = client.post("/movies/348/rate", data={"stars": "5", "review": "Classic"},
+                           follow_redirects=False)
+    assert response.status_code == 303
+    saved = db.get_saved_movie(348)
+    assert saved is not None and saved["stars"] == 5
