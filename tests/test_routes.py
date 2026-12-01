@@ -15,9 +15,14 @@ def test_search_blank_shows_form(client):
     assert 'name="q"' in response.text
 
 
-@pytest.mark.skip(reason="complete P3 first")
 def test_search_renders_posters_from_fake(client):
     response = client.get("/search?q=alien")
     assert response.status_code == 200
     assert "Alien" in response.text
     assert "https://image.tmdb.org/t/p/w342/alien.jpg" in response.text
+
+def test_search_tmdb_error_is_shown_not_500(client, monkeypatch):
+    monkeypatch.setenv("TMDB_API_KEY", "bad-key")
+    response = client.get("/search?q=alien")
+    assert response.status_code == 200
+    assert "rejected the API key" in response.text

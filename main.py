@@ -17,6 +17,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 import db
+import tmdb
+from tmdb import TmdbError
 
 # Load .env before anything reads TMDB_API_KEY or OPENAI_API_KEY.
 load_dotenv()
@@ -49,6 +51,10 @@ def index(request: Request):
 
 @app.get("/search")
 def search(request: Request, q: str = ""):
-    """Search page. Shows 'no results' until P3 connects it to TMDb."""
-    results = []  # P3: call tmdb.search_movies here
-    return render(request, "search.html", query=q, results=results, error=None)
+    """Search TMDb. A TMDb problem is shown on the page, not as a crash."""
+    results, error = [], None
+    try:
+        results = tmdb.search_movies(q)
+    except TmdbError as exc:
+        error = str(exc)
+    return render(request, "search.html", query=q, results=results, error=error)
