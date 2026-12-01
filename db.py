@@ -19,6 +19,17 @@ from pathlib import Path
 # than relative to wherever the app happened to be started from.
 SCHEMA_PATH = Path(__file__).parent / "schema.sql"
 
+VALID_STATUSES = ("watchlist", "watched")
+
+# Sort options are looked up in this dict, so the ORDER BY clause can
+# only ever be one of these fixed strings (never raw user input).
+SORT_OPTIONS = {
+    "title": "m.title COLLATE NOCASE",
+    "year": "m.year DESC, m.title",
+    "rating": "r.stars DESC, m.title",
+    "saved": "m.saved_at DESC",
+}
+
 
 def get_connection():
     """Open the SQLite database named by DATABASE_PATH (default tracker.db).
@@ -55,14 +66,18 @@ def save_movie(movie: dict):
         )
 
 
-def get_saved_movies():
-    """List saved movies with their rating (if any), A to Z by title."""
+def get_saved_movies(status=None, sort="title"):
+    """List saved movies with their rating (if any), filtered and sorted."""
+    order_by = SORT_OPTIONS.get(sort, SORT_OPTIONS["title"])
+    sql = ("SELECT m.*, r.stars, r.review FROM movies m "
+           "LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id ")
+    params = ()
+    if status in VALID_STATUSES:
+        sql += "WHERE m.status = ? "
+        params = (status,)
+    sql += "ORDER BY " + order_by
     with get_connection() as conn:
-        return _rows(conn.execute(
-            "SELECT m.*, r.stars, r.review FROM movies m "
-            "LEFT JOIN ratings r ON r.tmdb_id = m.tmdb_id "
-            "ORDER BY m.title COLLATE NOCASE"
-        ))
+        return _rows(conn.execute(sql, params))
 
 
 def get_saved_movie(tmdb_id):
@@ -129,3 +144,11 @@ def top_rated(limit=5):
             "ORDER BY r.stars DESC, r.rated_at DESC LIMIT ?",
             (limit,),
         ))
+
+
+def set_status(tmdb_id, status):
+    """Mark a movie as 'watchlist' or 'watched'. Raises ValueError otherwise."""
+    if status not in VALID_STATUSES:
+        raise ValueError("Status must be 'watchlist' or 'watched'.")
+    with get_connection() as conn:
+        conn.execute("UPDATE movies SET status = ? WHERE tmdb_id = ?", (status, tmdb_id))

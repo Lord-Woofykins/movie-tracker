@@ -77,3 +77,12 @@ def test_rate_unsaved_movie_saves_and_rates(client):
     assert response.status_code == 303
     saved = db.get_saved_movie(348)
     assert saved is not None and saved["stars"] == 5
+
+
+def test_status_delete_and_my_movies(client):
+    client.post("/movies/348/save")
+    client.post("/movies/348/status", data={"status": "watched"})
+    assert "watched" in client.get("/my-movies?status=watched&sort=year").text
+    assert db.get_saved_movies(status="watchlist") == []
+    client.post("/movies/348/delete")
+    assert db.get_saved_movies() == []
