@@ -40,4 +40,13 @@ CREATE TABLE IF NOT EXISTS movie_genres (
     genre_id INTEGER REFERENCES genres(id),
     PRIMARY KEY (tmdb_id, genre_id)
 );
--- P13: recommendations goes here.
+
+-- The last set of AI recommendations, cached so the page is fast.
+CREATE TABLE IF NOT EXISTS recommendations (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    title      TEXT NOT NULL,
+    reason     TEXT,
+    tmdb_id    INTEGER,
+    poster_url TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);

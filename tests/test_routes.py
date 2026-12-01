@@ -86,3 +86,17 @@ def test_status_delete_and_my_movies(client):
     assert db.get_saved_movies(status="watchlist") == []
     client.post("/movies/348/delete")
     assert db.get_saved_movies() == []
+
+
+def test_recommend_flow(client):
+    assert client.get("/recommend").status_code == 200
+    # No ratings yet: refresh should explain rather than call OpenAI.
+    response = client.post("/recommend/refresh")
+    assert response.status_code == 200 and "Rate a few movies" in response.text
+    client.post("/movies/348/save")
+    client.post("/movies/348/rate", data={"stars": "5"})
+    response = client.post("/recommend/refresh", follow_redirects=False)
+    assert response.status_code == 303
+    page = client.get("/recommend")
+    assert "Moon" in page.text and "Quiet, clever" in page.text
+    assert len(db.get_cached_recommendations()) == 5

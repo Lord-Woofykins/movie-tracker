@@ -50,16 +50,31 @@ def _call_model(prompt):
         model=MODEL, input=prompt).output_text
 
 
-def get_recommendations(rated_movies) -> list[dict]:
-    """Return up to five dicts of {title, year, reason} based on the ratings.
+def _parse(text):
+    """Turn the model's reply into a list of dicts, tolerating code fences."""
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        # Models sometimes wrap JSON in fences despite being told not to.
+        cleaned = cleaned.strip("`")
+        if cleaned.startswith("json"):
+            cleaned = cleaned[4:]
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError as exc:
+        raise RecommendError("The model did not reply with valid JSON.") from exc
+    if not isinstance(data, list) or not all(isinstance(item, dict) and "title" in item
+                                             for item in data):
+        raise RecommendError("The model's JSON was not a list of movies.")
+    return data
 
-    Steps for P12:
-      1. If OPENAI_API_KEY is not in the environment, raise
-         RecommendError("OPENAI_API_KEY is not set").
-      2. prompt = build_prompt(rated_movies)
-      3. reply = _call_model(prompt)   (catch openai.OpenAIError -> RecommendError)
-      4. Strip any ``` code fences, json.loads the text, check it is a list
-         of dicts with a "title" key, else raise RecommendError.
-      5. Return the first five.
-    """
-    raise NotImplementedError("P12")
+
+def get_recommendations(rated_movies) -> list[dict]:
+    """Return up to five dicts of {title, year, reason} based on the ratings."""
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise RecommendError("OPENAI_API_KEY is not set")
+    prompt = build_prompt(rated_movies)
+    try:
+        reply = _call_model(prompt)
+    except openai.OpenAIError as exc:
+        raise RecommendError(f"OpenAI request failed: {exc.__class__.__name__}") from exc
+    return _parse(reply)[:5]
