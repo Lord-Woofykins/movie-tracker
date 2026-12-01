@@ -3,17 +3,18 @@
 
 :root {
   --colour-primary: #1d3557;   /* navy: header, buttons */
-  --colour-accent: #e63946;    /* red: danger buttons, highlights */
-  --colour-star: #f4a261;      /* orange: rating stars */
+  --colour-accent: #c9182b;    /* red: danger buttons, highlights */
+  --colour-star: #b45309;      /* amber: rating stars */
   --colour-bg: #f1faee;        /* off-white page background */
   --colour-card: #ffffff;
   --colour-text: #1b1b1b;
-  --colour-muted: #6c757d;
+  --colour-muted: #5f6870;
   --radius: 8px;
   --gap: 1rem;
 }
 
 * { box-sizing: border-box; }
+:focus-visible { outline: 3px solid var(--colour-star); outline-offset: 2px; }
 
 body {
   margin: 0;
@@ -101,7 +102,7 @@ button.danger { background: var(--colour-accent); }
   align-items: center;
   justify-content: center;
   background: #ddd;
-  color: var(--colour-muted);
+  color: var(--colour-text);
 }
 .poster-title { font-weight: 600; padding: 0.5rem 0.5rem 0; }
 .poster-year { color: var(--colour-muted); font-size: 0.9rem; padding: 0 0.5rem 0.5rem; }
@@ -116,7 +117,8 @@ fieldset { border: 1px solid #ccc; border-radius: var(--radius); margin-top: var
    The radio buttons are laid out right-to-left (5 first) so that hovering
    a star also lights up every star to its left using the ~ selector. */
 .star-rating { display: flex; flex-direction: row-reverse; justify-content: flex-end; }
-.star-rating input { display: none; }
+.star-rating input { position: absolute; left: -9999px; }
+.star-rating input:focus-visible + label { outline: 3px solid var(--colour-primary); }
 .star-rating label { font-size: 2rem; color: #ccc; cursor: pointer; }
 .star-rating input:checked ~ label,
 .star-rating label:hover,
