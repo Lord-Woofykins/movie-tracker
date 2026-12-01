@@ -84,7 +84,19 @@ def search_movies(query: str) -> list[dict]:
     A blank query must return [] without calling TMDb.
     Use _get("/search/movie", query=...) and read data["results"].
     """
-    raise NotImplementedError("P2: complete this function")
+    if not query or not query.strip():
+        return []
+    data = _get("/search/movie", query=query.strip())
+    movies = []
+    for item in data.get("results", []):
+        movies.append({
+            "tmdb_id": item["id"],
+            "title": item.get("title", ""),
+            "year": _year(item.get("release_date")),
+            "overview": item.get("overview", ""),
+            "poster_url": poster_url(item.get("poster_path")),
+        })
+    return movies
 
 
 def get_movie(tmdb_id: int) -> dict:

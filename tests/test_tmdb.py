@@ -9,7 +9,6 @@ import pytest
 import tmdb
 
 
-@pytest.mark.skip(reason="complete P2 first")
 def test_search_parses_fake_response(fake_tmdb):
     results = tmdb.search_movies("alien")
     assert len(results) == 2
@@ -23,7 +22,6 @@ def test_search_parses_fake_response(fake_tmdb):
     assert results[1]["poster_url"] is None
 
 
-@pytest.mark.skip(reason="complete P2 first")
 def test_empty_query_returns_empty_list(fake_tmdb):
     assert tmdb.search_movies("") == []
     assert tmdb.search_movies("   ") == []
